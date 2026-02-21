@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Réserver — {{ car.brand }} {{ car.model }}{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;padding:0 2rem">
+    <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--white);margin-bottom:0.5rem">
+        Réserver ce véhicule
+    </h1>
+    <p style="color:var(--text-muted);margin-bottom:2rem">{{ car.brand }} {{ car.model }} — {{ car.price_per_day }}€/jour</p>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem">
+        <p style="text-align:center;color:var(--text-muted)">
+            Veuillez utiliser le formulaire de réservation sur la page du véhicule.<br>
+            <a href="{% url 'cars:detail' car.pk %}" class="btn btn-primary" style="display:inline-block;margin-top:1rem">
+                ← Retour à la fiche
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

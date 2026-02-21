@@ -1,0 +1,815 @@
+{% extends 'base.html' %}
+
+{% block title %}DriveX — Location de Voitures Premium{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── HERO ── */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: 5rem 2rem 4rem;
+}
+
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+        radial-gradient(ellipse 70% 50% at 70% 50%, rgba(230, 57, 70, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 20% 80%, rgba(244, 162, 97, 0.05) 0%, transparent 60%),
+        var(--black);
+}
+
+.hero-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+}
+
+.hero-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.hero-eyebrow span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.hero-eyebrow::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--accent);
+}
+
+.hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+}
+
+.hero-title .highlight {
+    color: var(--accent);
+    position: relative;
+}
+
+.hero-title .line2 {
+    color: var(--text-muted);
+}
+
+.hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+
+.hero-stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--white);
+}
+
+.hero-stat-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+}
+
+/* Car visual */
+.hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.car-showcase {
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 16/9;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+.car-showcase-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8rem;
+    background: linear-gradient(135deg, var(--dark) 0%, var(--off-black) 100%);
+}
+
+.car-showcase-badges {
+    position: absolute;
+    bottom: 1.25rem; left: 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.floating-card {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius);
+    padding: 0.85rem 1.1rem;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.floating-card.top-right {
+    top: -20px; right: -20px;
+    animation-delay: 1s;
+}
+
+.floating-card.bottom-left {
+    bottom: -15px; left: -20px;
+    animation-delay: 2s;
+}
+
+.fc-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.2rem; }
+.fc-value { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--white); }
+.fc-sub { font-size: 0.72rem; color: var(--text-muted); }
+
+/* ── SEARCH BAR ── */
+.search-section {
+    padding: 0 2rem;
+    margin-top: -2rem;
+    position: relative;
+    z-index: 10;
+}
+
+.search-bar {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.form-control {
+    width: 100%;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: var(--transition);
+    outline: none;
+}
+
+.form-control:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ── CATEGORIES ── */
+.categories-row {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+}
+.categories-row::-webkit-scrollbar { display: none; }
+
+.cat-card {
+    flex: 0 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem 1.8rem;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    transition: var(--transition);
+    min-width: 130px;
+}
+
+.cat-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    color: var(--white);
+    transform: translateY(-3px);
+}
+
+.cat-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.cat-name { font-size: 0.85rem; font-weight: 600; }
+
+/* ── SECTION HEADERS ── */
+.section-header {
+    margin-bottom: 3rem;
+}
+
+.section-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-tag::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent);
+}
+
+.section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    color: var(--white);
+    letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-top: 0.5rem;
+}
+
+/* ── CAR CARDS ── */
+.cars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+}
+
+.car-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+}
+
+.car-card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+}
+
+.car-image {
+    width: 100%;
+    aspect-ratio: 16/10;
+    background: linear-gradient(135deg, var(--dark) 0%, var(--off-black) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.car-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.car-image-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.4));
+}
+
+.car-badge {
+    position: absolute;
+    top: 1rem; left: 1rem;
+}
+
+.car-body {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.car-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.car-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--white);
+    margin-bottom: 0.2rem;
+}
+
+.car-brand {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.car-price {
+    text-align: right;
+}
+
+.car-price-amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--accent);
+}
+
+.car-price-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+}
+
+.car-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+}
+
+.spec-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.spec-icon {
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+.spec-value {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.spec-label {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+}
+
+.car-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+}
+
+.car-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--gold);
+}
+
+.btn-book {
+    padding: 0.55rem 1.25rem;
+    background: var(--accent);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.btn-book:hover {
+    background: var(--accent-dark);
+}
+
+/* ── WHY US ── */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+
+.feature-icon {
+    width: 52px; height: 52px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(230,57,70,0.2);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+}
+
+.feature-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+}
+
+.feature-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* ── CTA BANNER ── */
+.cta-banner {
+    background: linear-gradient(135deg, rgba(230,57,70,0.15) 0%, rgba(244,162,97,0.08) 100%);
+    border: 1px solid rgba(230,57,70,0.2);
+    border-radius: var(--radius-lg);
+    padding: 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: 50%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(230,57,70,0.1) 0%, transparent 70%);
+    transform: translateX(-50%);
+}
+
+.cta-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    color: var(--white);
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.cta-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+@media (max-width: 900px) {
+    .hero-content { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .search-bar { grid-template-columns: 1fr; }
+    .cars-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+    <div class="hero-content">
+        <div class="hero-text" data-animate>
+            <div class="hero-eyebrow">
+                <span>Location Premium en Guinée</span>
+            </div>
+            <h1 class="hero-title">
+                Conduisez<br>
+                <span class="highlight">l'Exception</span>
+            </h1>
+            <p class="hero-subtitle">
+                Des véhicules soigneusement sélectionnés pour chaque occasion. Réservez en quelques clics, roulez l'esprit libre.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'cars:list' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-car"></i> Voir les véhicules
+                </a>
+                <a href="#search" class="btn btn-outline btn-lg">
+                    <i class="fas fa-search"></i> Recherche rapide
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <div class="hero-stat-num">{{ total_cars }}+</div>
+                    <div class="hero-stat-label">Véhicules disponibles</div>
+                </div>
+                <div>
+                    <div class="hero-stat-num">98%</div>
+                    <div class="hero-stat-label">Clients satisfaits</div>
+                </div>
+                <div>
+                    <div class="hero-stat-num">24/7</div>
+                    <div class="hero-stat-label">Assistance client</div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-card top-right">
+                <div class="fc-label">Prix du jour</div>
+                <div class="fc-value">À partir de 35€</div>
+                <div class="fc-sub">/ journée</div>
+            </div>
+            <div class="car-showcase">
+                <div class="car-showcase-inner">🚗</div>
+                <div class="car-showcase-badges">
+                    <span class="tag tag-green"><i class="fas fa-circle" style="font-size:.5rem"></i> Disponible</span>
+                </div>
+            </div>
+            <div class="floating-card bottom-left">
+                <div class="fc-label">Réservation</div>
+                <div class="fc-value">✓ Instantanée</div>
+                <div class="fc-sub">Sans frais cachés</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SEARCH -->
+<section class="search-section" id="search">
+    <form class="search-bar" action="{% url 'cars:list' %}" method="GET">
+        <div class="form-group">
+            <label><i class="fas fa-layer-group"></i> Catégorie</label>
+            <select name="category" class="form-control">
+                <option value="">Toutes catégories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.slug }}">{{ cat.icon }} {{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-euro-sign"></i> Budget max (€/jour)</label>
+            <input type="number" name="max_price" class="form-control" placeholder="150">
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-cog"></i> Transmission</label>
+            <select name="transmission" class="form-control">
+                <option value="">Toutes</option>
+                <option value="automatic">Automatique</option>
+                <option value="manual">Manuelle</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-search"></i> Rechercher
+        </button>
+    </form>
+</section>
+
+<!-- CATEGORIES -->
+{% if categories %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-tag">Explorer</div>
+            <h2 class="section-title">Par catégorie</h2>
+        </div>
+        <div class="categories-row">
+            {% for cat in categories %}
+            <a href="{% url 'cars:list' %}?category={{ cat.slug }}" class="cat-card">
+                <div class="cat-icon">{{ cat.icon }}</div>
+                <div class="cat-name">{{ cat.name }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- FEATURED CARS -->
+{% if featured_cars %}
+<section class="section">
+    <div class="container">
+        <div class="section-header" style="display:flex;align-items:flex-end;justify-content:space-between">
+            <div>
+                <div class="section-tag">Sélection</div>
+                <h2 class="section-title">Véhicules à la une</h2>
+                <p class="section-subtitle">Notre sélection de véhicules d'exception</p>
+            </div>
+            <a href="{% url 'cars:list' %}" class="btn btn-outline">Voir tout <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="cars-grid">
+            {% for car in featured_cars %}
+            <a href="{% url 'cars:detail' car.pk %}" class="car-card">
+                <div class="car-image">
+                    {% if car.image %}
+                    <img src="{{ car.image.url }}" alt="{{ car.name }}">
+                    <div class="car-image-overlay"></div>
+                    {% else %}
+                    🚘
+                    {% endif %}
+                    <div class="car-badge">
+                        <span class="tag tag-accent">⭐ Recommandé</span>
+                    </div>
+                </div>
+                <div class="car-body">
+                    <div class="car-header">
+                        <div>
+                            <div class="car-name">{{ car.brand }} {{ car.model }}</div>
+                            <div class="car-brand">{{ car.year }} • {{ car.category }}</div>
+                        </div>
+                        <div class="car-price">
+                            <div class="car-price-amount">{{ car.price_per_day }}€</div>
+                            <div class="car-price-label">/ jour</div>
+                        </div>
+                    </div>
+                    <div class="car-specs">
+                        <div class="spec-item">
+                            <span class="spec-icon">👤</span>
+                            <span class="spec-value">{{ car.seats }}</span>
+                            <span class="spec-label">Places</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-icon">⚙️</span>
+                            <span class="spec-value">{{ car.get_transmission_display }}</span>
+                            <span class="spec-label">Boîte</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-icon">⛽</span>
+                            <span class="spec-value">{{ car.get_fuel_display }}</span>
+                            <span class="spec-label">Énergie</span>
+                        </div>
+                    </div>
+                    <div class="car-footer">
+                        <div class="car-rating">
+                            {% if car.average_rating %}
+                            ★ {{ car.average_rating }}
+                            {% else %}
+                            <span style="color:var(--text-dim);font-size:0.8rem">Pas d'avis</span>
+                            {% endif %}
+                        </div>
+                        <span class="btn-book">Réserver →</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- WHY US -->
+<section class="section" style="background: var(--off-black); border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
+    <div class="container">
+        <div class="section-header" style="text-align:center; max-width:600px; margin:0 auto 3rem">
+            <div class="section-tag" style="justify-content:center">Pourquoi DriveX</div>
+            <h2 class="section-title">Une expérience sans compromis</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="feature-title">Véhicules assurés</div>
+                <div class="feature-desc">Tous nos véhicules bénéficient d'une assurance tous risques incluse dans le tarif de base.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                <div class="feature-title">Disponible 24h/24</div>
+                <div class="feature-desc">Notre service client est disponible à toute heure pour vous assister en cas de besoin.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div class="feature-title">Livraison à domicile</div>
+                <div class="feature-desc">Nous livrons le véhicule directement là où vous en avez besoin, dans toute la France.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-star"></i></div>
+                <div class="feature-title">Véhicules récents</div>
+                <div class="feature-desc">Notre flotte est régulièrement renouvelée pour vous garantir des véhicules récents et fiables.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+    <div class="container">
+        <div class="cta-banner">
+            <h2 class="cta-title">Prêt à prendre la route ?</h2>
+            <p class="cta-subtitle">Réservez votre véhicule en moins de 2 minutes</p>
+            <a href="{% url 'cars:list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-car"></i> Choisir mon véhicule
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Animate on scroll
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .car-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,240 @@
+[
+  {
+    "model": "cars.category",
+    "pk": 1,
+    "fields": {
+      "name": "Citadine",
+      "slug": "citadine",
+      "icon": "🏙️"
+    }
+  },
+  {
+    "model": "cars.category",
+    "pk": 2,
+    "fields": {
+      "name": "Berline",
+      "slug": "berline",
+      "icon": "🚗"
+    }
+  },
+  {
+    "model": "cars.category",
+    "pk": 3,
+    "fields": {
+      "name": "SUV",
+      "slug": "suv",
+      "icon": "🚙"
+    }
+  },
+  {
+    "model": "cars.category",
+    "pk": 4,
+    "fields": {
+      "name": "Luxe",
+      "slug": "luxe",
+      "icon": "💎"
+    }
+  },
+  {
+    "model": "cars.category",
+    "pk": 5,
+    "fields": {
+      "name": "Électrique",
+      "slug": "electrique",
+      "icon": "⚡"
+    }
+  },
+  {
+    "model": "cars.category",
+    "pk": 6,
+    "fields": {
+      "name": "Utilitaire",
+      "slug": "utilitaire",
+      "icon": "🚐"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 1,
+    "fields": {
+      "name": "Renault Clio",
+      "brand": "Renault",
+      "model": "Clio",
+      "year": 2023,
+      "category": 1,
+      "price_per_day": "35.00",
+      "seats": 5,
+      "doors": 5,
+      "transmission": "manual",
+      "fuel": "gasoline",
+      "mileage": 0,
+      "description": "La Renault Clio est la citadine française par excellence. Économique, agile et confortable, elle est parfaite pour les trajets en ville.",
+      "features": "Climatisation\nBluetooth\nAirbags\nDirection assistée\nRegulateur de vitesse",
+      "image": "",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 2,
+    "fields": {
+      "name": "Peugeot 308",
+      "brand": "Peugeot",
+      "model": "308",
+      "year": 2023,
+      "category": 2,
+      "price_per_day": "55.00",
+      "seats": 5,
+      "doors": 5,
+      "transmission": "automatic",
+      "fuel": "diesel",
+      "mileage": 0,
+      "description": "La Peugeot 308 offre un parfait équilibre entre confort, performances et économies. Idéale pour les longs trajets.",
+      "features": "GPS intégré\nCaméra de recul\nSiège massant\nCharger sans fil\nAndroid Auto / CarPlay",
+      "image": "",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 3,
+    "fields": {
+      "name": "BMW X5",
+      "brand": "BMW",
+      "model": "X5",
+      "year": 2024,
+      "category": 3,
+      "price_per_day": "120.00",
+      "seats": 7,
+      "doors": 5,
+      "transmission": "automatic",
+      "fuel": "hybrid",
+      "mileage": 0,
+      "description": "Le BMW X5 redéfinit le segment des SUV premium. Puissance, technologie de pointe et habitacle luxueux pour une expérience de conduite inoubliable.",
+      "features": "Toit panoramique\nSieges chauffants\nSon premium Harman Kardon\nAssistant de conduite\nParking automatique\nSuspension pneumatique",
+      "image": "",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 4,
+    "fields": {
+      "name": "Mercedes Classe E",
+      "brand": "Mercedes",
+      "model": "Classe E",
+      "year": 2024,
+      "category": 4,
+      "price_per_day": "150.00",
+      "seats": 5,
+      "doors": 4,
+      "transmission": "automatic",
+      "fuel": "gasoline",
+      "mileage": 0,
+      "description": "La Mercedes Classe E incarne l'élégance à l'état pur. Finitions exceptionnelles, technologies de dernière génération et confort absolu.",
+      "features": "Intérieur cuir Nappa\nMBUX Intelligence\nPhares digitaux\nMassage des sieges\nHead-Up Display\nDrive Pilot",
+      "image": "",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 5,
+    "fields": {
+      "name": "Tesla Model 3",
+      "brand": "Tesla",
+      "model": "Model 3",
+      "year": 2024,
+      "category": 5,
+      "price_per_day": "95.00",
+      "seats": 5,
+      "doors": 4,
+      "transmission": "automatic",
+      "fuel": "electric",
+      "mileage": 0,
+      "description": "La Tesla Model 3 révolutionne la mobilité électrique. Autonomie impressionnante, recharge ultra-rapide et technologie avant-gardiste.",
+      "features": "Autopilot avancé\nEcran 15.4 pouces\n491 km d'autonomie\nSupercharger inclus\nMises à jour OTA\nCaméras 360",
+      "image": "",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 6,
+    "fields": {
+      "name": "Volkswagen Polo",
+      "brand": "Volkswagen",
+      "model": "Polo",
+      "year": 2022,
+      "category": 1,
+      "price_per_day": "38.00",
+      "seats": 5,
+      "doors": 5,
+      "transmission": "manual",
+      "fuel": "gasoline",
+      "mileage": 0,
+      "description": "La Volkswagen Polo allie qualité allemande et tarif accessible. Fiable, économique et spacieuse pour une citadine.",
+      "features": "Climatisation\nBluetooth\nConnectivite smartphone\nCapteurs de stationnement",
+      "image": "",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 7,
+    "fields": {
+      "name": "Audi A6",
+      "brand": "Audi",
+      "model": "A6",
+      "year": 2023,
+      "category": 4,
+      "price_per_day": "130.00",
+      "seats": 5,
+      "doors": 4,
+      "transmission": "automatic",
+      "fuel": "diesel",
+      "mileage": 0,
+      "description": "L'Audi A6 est la berline de référence pour les voyages d'affaires. Design raffiné, technologie quattro et habitacle haut de gamme.",
+      "features": "quattro AWD\nVirtual Cockpit Plus\nAudi connect\nMatrix LED\nSieges confort plus\nBang & Olufsen 3D",
+      "image": "",
+      "is_available": true,
+      "is_featured": true,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "cars.car",
+    "pk": 8,
+    "fields": {
+      "name": "Dacia Duster",
+      "brand": "Dacia",
+      "model": "Duster",
+      "year": 2023,
+      "category": 3,
+      "price_per_day": "48.00",
+      "seats": 5,
+      "doors": 5,
+      "transmission": "manual",
+      "fuel": "diesel",
+      "mileage": 0,
+      "description": "Le Dacia Duster est le SUV aventurier accessible. Robuste, spacieux et économique, il vous emmène partout.",
+      "features": "4x4 disponible\nClimatisation\nMedia Nav\nCaméra de recul\nRails de toit",
+      "image": "",
+      "is_available": true,
+      "is_featured": false,
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  }
+]

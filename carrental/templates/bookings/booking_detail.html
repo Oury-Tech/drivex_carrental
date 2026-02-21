@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Réservation #{{ booking.pk }} — DriveX{% endblock %}
+
+{% block extra_css %}
+<style>
+.booking-detail-wrap {
+    max-width: 760px;
+    margin: 3rem auto;
+    padding: 0 2rem;
+}
+
+.booking-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.booking-id {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--white);
+}
+
+.status-badge {
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.status-pending { background: rgba(244,162,97,0.15); color: var(--gold); border: 1px solid rgba(244,162,97,.2); }
+.status-confirmed { background: rgba(100,149,237,0.15); color: #6495ed; border: 1px solid rgba(100,149,237,.2); }
+.status-active { background: rgba(42,157,143,0.15); color: var(--green); border: 1px solid rgba(42,157,143,.2); }
+.status-completed { background: rgba(150,150,150,0.15); color: #aaa; border: 1px solid rgba(150,150,150,.2); }
+.status-cancelled { background: rgba(230,57,70,0.15); color: var(--accent); border: 1px solid rgba(230,57,70,.2); }
+
+.detail-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 0.92rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child { border-bottom: none; }
+.detail-row .key { color: var(--text-muted); }
+.detail-row .val { font-weight: 600; color: var(--text); }
+
+.total-price {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--accent);
+    margin: 0.5rem 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-detail-wrap">
+    <div class="booking-header">
+        <div>
+            <p style="font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:.3rem">Réservation</p>
+            <div class="booking-id">#{{ booking.pk }}</div>
+            <p style="color:var(--text-muted);font-size:.88rem;margin-top:.3rem">
+                Créée le {{ booking.created_at|date:"d F Y à H\hi" }}
+            </p>
+        </div>
+        <span class="status-badge status-{{ booking.status }}">
+            {{ booking.get_status_display }}
+        </span>
+    </div>
+
+    <div class="detail-card">
+        <h3>🚗 Véhicule</h3>
+        <div class="detail-row">
+            <span class="key">Véhicule</span>
+            <span class="val">{{ booking.car.brand }} {{ booking.car.model }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Année</span>
+            <span class="val">{{ booking.car.year }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Catégorie</span>
+            <span class="val">{{ booking.car.category|default:"—" }}</span>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3>📅 Dates & Lieux</h3>
+        <div class="detail-row">
+            <span class="key">Date de début</span>
+            <span class="val">{{ booking.start_date|date:"d F Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Date de fin</span>
+            <span class="val">{{ booking.end_date|date:"d F Y" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Durée</span>
+            <span class="val">{{ booking.duration }} jour{{ booking.duration|pluralize }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Prise en charge</span>
+            <span class="val">{{ booking.pickup_location }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Restitution</span>
+            <span class="val">{{ booking.dropoff_location }}</span>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3>⚙️ Options</h3>
+        <div class="detail-row">
+            <span class="key">Assurance premium</span>
+            <span class="val">{% if booking.insurance %}✅ Incluse{% else %}❌ Non{% endif %}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">GPS</span>
+            <span class="val">{% if booking.gps %}✅ Inclus{% else %}❌ Non{% endif %}</span>
+        </div>
+        <div class="detail-row">
+            <span class="key">Siège enfant</span>
+            <span class="val">{% if booking.child_seat %}✅ Inclus{% else %}❌ Non{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3>💶 Tarif</h3>
+        <p style="color:var(--text-muted);font-size:.88rem">Montant total</p>
+        <div class="total-price">{{ booking.total_price }}€</div>
+        <p style="color:var(--text-muted);font-size:.82rem">Toutes taxes comprises</p>
+    </div>
+
+    {% if booking.notes %}
+    <div class="detail-card">
+        <h3>📝 Notes</h3>
+        <p style="color:var(--text-muted);font-size:.9rem">{{ booking.notes }}</p>
+    </div>
+    {% endif %}
+
+    <div style="display:flex;gap:1rem;flex-wrap:wrap">
+        <a href="{% url 'bookings:list' %}" class="btn btn-outline">← Mes réservations</a>
+        <a href="{% url 'cars:detail' booking.car.pk %}" class="btn btn-ghost">Voir le véhicule</a>
+        {% if booking.status in 'pending,confirmed' %}
+        <a href="{% url 'bookings:cancel' booking.pk %}" class="btn btn-outline" style="border-color:var(--accent);color:var(--accent)"
+            onclick="return confirm('Confirmer l\'annulation ?')">
+            Annuler la réservation
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

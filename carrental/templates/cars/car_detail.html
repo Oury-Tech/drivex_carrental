@@ -1,0 +1,781 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ car.brand }} {{ car.model }} — DriveX{% endblock %}
+
+{% block extra_css %}
+<style>
+.detail-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+.breadcrumb a { color: var(--text-muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--text); }
+.breadcrumb span { color: var(--text-dim); }
+
+/* Image gallery */
+.car-gallery {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.main-image {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--dark), var(--off-black));
+    font-size: 8rem;
+    position: relative;
+}
+
+.main-image img { width:100%; height:100%; object-fit:cover; }
+
+/* Info section */
+.car-info {
+    padding: 1.5rem;
+}
+
+.car-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.car-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--white);
+    letter-spacing: -0.02em;
+}
+
+.car-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.4rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.car-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--dark);
+    border-radius: var(--radius);
+    margin: 1.5rem 0;
+}
+
+.spec-box {
+    text-align: center;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.spec-box-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.spec-box-value { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--white); }
+.spec-box-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+.description-section h3, .features-section h3, .reviews-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.description-text {
+    color: var(--text-muted);
+    line-height: 1.75;
+    font-size: 0.95rem;
+}
+
+.features-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.feature-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.feature-tag i { color: var(--green); font-size: 0.7rem; }
+
+/* BOOKING SIDEBAR */
+.booking-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    position: sticky;
+    top: 90px;
+}
+
+.booking-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.booking-price-amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2.2rem;
+    color: var(--accent);
+}
+
+.booking-price-label {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+}
+
+.form-input {
+    width: 100%;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-input:focus { border-color: var(--accent); }
+
+.extras-section h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+}
+
+.extra-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.extra-item:last-child { border-bottom: none; }
+
+.extra-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.extra-price {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+/* Toggle switch */
+.toggle {
+    position: relative;
+    width: 38px; height: 20px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.toggle input { display: none; }
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    top: 2px; left: 2px;
+    transition: var(--transition);
+}
+
+.toggle input:checked + .toggle-slider {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.toggle input:checked + .toggle-slider::before {
+    transform: translateX(18px);
+    background: white;
+}
+
+.price-summary {
+    background: var(--dark);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin: 1.25rem 0;
+    font-size: 0.88rem;
+    display: none;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3rem 0;
+    color: var(--text-muted);
+}
+
+.price-row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    color: var(--white);
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.price-row.total span:last-child { color: var(--accent); }
+
+.book-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    display: block;
+    text-align: center;
+}
+
+.book-btn:hover {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(230,57,70,0.35);
+}
+
+.book-btn:disabled {
+    background: var(--text-dim);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.login-prompt {
+    text-align: center;
+    padding: 1rem;
+    background: var(--dark);
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.login-prompt a { color: var(--accent); text-decoration: none; }
+
+/* Reviews */
+.review-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.reviewer-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.review-stars { color: var(--gold); letter-spacing: 0.1em; font-size: 0.88rem; }
+.review-text { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+.review-date { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem; }
+
+/* Review form */
+.review-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.star-rating input { display: none; }
+
+.star-rating label {
+    font-size: 1.8rem;
+    color: var(--border);
+    cursor: pointer;
+    transition: color 0.1s;
+}
+
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: var(--gold);
+}
+
+.similar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.similar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.similar-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.similar-icon { font-size: 1.8rem; flex-shrink: 0; }
+.similar-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.similar-price { font-size: 0.82rem; color: var(--accent); font-weight: 700; }
+
+@media (max-width: 1000px) {
+    .detail-layout { grid-template-columns: 1fr; }
+    .booking-card { position: static; }
+    .car-specs-grid { grid-template-columns: repeat(2, 1fr); }
+    .similar-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="detail-layout">
+    <main>
+        <div class="breadcrumb">
+            <a href="{% url 'home' %}">Accueil</a>
+            <span>/</span>
+            <a href="{% url 'cars:list' %}">Véhicules</a>
+            <span>/</span>
+            <span style="color:var(--text)">{{ car.brand }} {{ car.model }}</span>
+        </div>
+
+        <div class="car-gallery">
+            <div class="main-image">
+                {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.name }}">
+                {% else %}
+                🚗
+                {% endif %}
+            </div>
+            <div class="car-info">
+                <div class="car-title-row">
+                    <div>
+                        <h1 class="car-title">{{ car.brand }} {{ car.model }}</h1>
+                        <div class="car-meta">
+                            <span><i class="fas fa-calendar"></i> {{ car.year }}</span>
+                            {% if car.category %}<span><i class="fas fa-tag"></i> {{ car.category }}</span>{% endif %}
+                            {% if car.average_rating %}
+                            <span style="color:var(--gold)">★ {{ car.average_rating }}/5</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if car.is_available %}
+                    <span class="badge badge-available"><i class="fas fa-circle" style="font-size:.5rem;margin-right:.4rem"></i>Disponible</span>
+                    {% else %}
+                    <span class="badge badge-booked">Indisponible</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SPECS -->
+        <div class="car-specs-grid">
+            <div class="spec-box">
+                <div class="spec-box-icon">👤</div>
+                <div class="spec-box-value">{{ car.seats }} places</div>
+                <div class="spec-box-label">Capacité</div>
+            </div>
+            <div class="spec-box">
+                <div class="spec-box-icon">🚪</div>
+                <div class="spec-box-value">{{ car.doors }} portes</div>
+                <div class="spec-box-label">Portes</div>
+            </div>
+            <div class="spec-box">
+                <div class="spec-box-icon">⚙️</div>
+                <div class="spec-box-value">{{ car.get_transmission_display }}</div>
+                <div class="spec-box-label">Transmission</div>
+            </div>
+            <div class="spec-box">
+                <div class="spec-box-icon">⛽</div>
+                <div class="spec-box-value">{{ car.get_fuel_display }}</div>
+                <div class="spec-box-label">Carburant</div>
+            </div>
+        </div>
+
+        {% if car.description %}
+        <div class="description-section" style="margin-bottom:2rem">
+            <h3>Description</h3>
+            <p class="description-text">{{ car.description }}</p>
+        </div>
+        {% endif %}
+
+        {% if car.get_features_list %}
+        <div class="features-section" style="margin-bottom:2rem">
+            <h3>Équipements inclus</h3>
+            <div class="features-list">
+                {% for feature in car.get_features_list %}
+                <span class="feature-tag"><i class="fas fa-check"></i> {{ feature }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- REVIEWS -->
+        <div class="reviews-section">
+            <h3>Avis clients ({{ car.reviews.count }})</h3>
+            {% for review in car.reviews.all %}
+            <div class="review-card">
+                <div class="review-header">
+                    <span class="reviewer-name">{{ review.user.get_full_name|default:review.user.username }}</span>
+                    <span class="review-stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                </div>
+                <p class="review-text">{{ review.comment }}</p>
+                <p class="review-date">{{ review.created_at|date:"d F Y" }}</p>
+            </div>
+            {% empty %}
+            <p style="color:var(--text-muted);font-size:.9rem">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
+            {% endfor %}
+
+            {% if user.is_authenticated and car.is_available %}
+            <div class="review-form">
+                <h4 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;color:var(--white)">
+                    {% if user_review %}Modifier votre avis{% else %}Laisser un avis{% endif %}
+                </h4>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div style="margin-bottom:1rem">
+                        <label class="form-label">Note</label>
+                        <div class="star-rating">
+                            {% for i in "54321" %}
+                            <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if user_review and user_review.rating == i|add:0 %}checked{% endif %}>
+                            <label for="star{{ i }}">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div style="margin-bottom:1rem">
+                        <label class="form-label">Commentaire</label>
+                        <textarea name="comment" class="form-input" rows="3" placeholder="Partagez votre expérience..." style="resize:vertical">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Publier l'avis</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if similar_cars %}
+        <div style="margin-top:2.5rem">
+            <h3 style="font-family:'Syne',sans-serif;font-weight:700;color:var(--white);margin-bottom:1rem">Véhicules similaires</h3>
+            <div class="similar-grid">
+                {% for c in similar_cars %}
+                <a href="{% url 'cars:detail' c.pk %}" class="similar-card">
+                    <div class="similar-icon">🚗</div>
+                    <div>
+                        <div class="similar-name">{{ c.brand }} {{ c.model }}</div>
+                        <div class="similar-price">{{ c.price_per_day }}€/jour</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- BOOKING SIDEBAR -->
+    <aside>
+        <div class="booking-card">
+            <div class="booking-price">
+                <span class="booking-price-amount">{{ car.price_per_day }}€</span>
+                <span class="booking-price-label">/ jour</span>
+            </div>
+
+            {% if car.is_available %}
+            {% if user.is_authenticated %}
+            <form action="{% url 'bookings:create' car.pk %}" method="POST" id="bookingForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">Date de début</label>
+                    <input type="date" name="start_date" class="form-input" id="startDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date de fin</label>
+                    <input type="date" name="end_date" class="form-input" id="endDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Lieu de prise en charge</label>
+                    <input type="text" name="pickup_location" class="form-input" value="Agence principale" placeholder="Adresse...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Lieu de restitution</label>
+                    <input type="text" name="dropoff_location" class="form-input" value="Agence principale" placeholder="Adresse...">
+                </div>
+
+                <div class="extras-section" style="margin: 1.25rem 0">
+                    <h4>Options supplémentaires</h4>
+                    <div class="extra-item">
+                        <label class="extra-label">
+                            <label class="toggle">
+                                <input type="checkbox" name="insurance" id="optInsurance">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <i class="fas fa-shield-alt" style="color:var(--green)"></i> Assurance premium
+                        </label>
+                        <span class="extra-price">+15€/j</span>
+                    </div>
+                    <div class="extra-item">
+                        <label class="extra-label">
+                            <label class="toggle">
+                                <input type="checkbox" name="gps" id="optGPS">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <i class="fas fa-map-marker-alt" style="color:var(--gold)"></i> GPS intégré
+                        </label>
+                        <span class="extra-price">+5€/j</span>
+                    </div>
+                    <div class="extra-item">
+                        <label class="extra-label">
+                            <label class="toggle">
+                                <input type="checkbox" name="child_seat" id="optChildSeat">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <i class="fas fa-baby" style="color:var(--accent)"></i> Siège enfant
+                        </label>
+                        <span class="extra-price">+7€/j</span>
+                    </div>
+                </div>
+
+                <div class="price-summary" id="priceSummary">
+                    <div class="price-row">
+                        <span>Location (<span id="daysCount">0</span> jour(s))</span>
+                        <span id="basePrice">0€</span>
+                    </div>
+                    <div class="price-row" id="insuranceRow" style="display:none">
+                        <span>Assurance premium</span>
+                        <span id="insurancePrice">0€</span>
+                    </div>
+                    <div class="price-row" id="gpsRow" style="display:none">
+                        <span>GPS</span>
+                        <span id="gpsPrice">0€</span>
+                    </div>
+                    <div class="price-row" id="seatRow" style="display:none">
+                        <span>Siège enfant</span>
+                        <span id="seatPrice">0€</span>
+                    </div>
+                    <div class="price-row total">
+                        <span>Total estimé</span>
+                        <span id="totalPrice">0€</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Notes (optionnel)</label>
+                    <textarea name="notes" class="form-input" rows="2" placeholder="Instructions spéciales..."></textarea>
+                </div>
+
+                <button type="submit" class="book-btn" id="bookBtn" disabled>
+                    <i class="fas fa-lock"></i> Réserver maintenant
+                </button>
+            </form>
+            {% else %}
+            <div class="login-prompt">
+                <p style="margin-bottom:.75rem">Connectez-vous pour réserver ce véhicule</p>
+                <a href="{% url 'accounts:login' %}?next={% url 'cars:detail' car.pk %}" class="btn btn-primary" style="width:100%;display:block;text-align:center">Se connecter</a>
+                <p style="margin-top:.75rem;font-size:.82rem">Pas de compte ? <a href="{% url 'accounts:register' %}">S'inscrire</a></p>
+            </div>
+            {% endif %}
+            {% else %}
+            <div style="text-align:center;padding:1.5rem;background:var(--dark);border-radius:var(--radius)">
+                <p style="color:var(--accent);font-weight:600;margin-bottom:.5rem">⚠️ Véhicule indisponible</p>
+                <p style="color:var(--text-muted);font-size:.88rem">Ce véhicule n'est pas disponible à la location pour le moment.</p>
+            </div>
+            {% endif %}
+
+            <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border)">
+                <div style="display:flex;flex-direction:column;gap:.6rem">
+                    <div style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--text-muted)">
+                        <i class="fas fa-check-circle" style="color:var(--green)"></i> Annulation gratuite sous 24h
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--text-muted)">
+                        <i class="fas fa-check-circle" style="color:var(--green)"></i> Véhicule livré propre et révisé
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:var(--text-muted)">
+                        <i class="fas fa-check-circle" style="color:var(--green)"></i> Assistance 24h/24 incluse
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const pricePerDay = {{ car.price_per_day }};
+const startInput = document.getElementById('startDate');
+const endInput = document.getElementById('endDate');
+
+// Set min date to today
+const today = new Date().toISOString().split('T')[0];
+if (startInput) {
+    startInput.min = today;
+    endInput.min = today;
+
+    startInput.addEventListener('change', () => {
+        endInput.min = startInput.value;
+        updatePrice();
+    });
+    endInput.addEventListener('change', updatePrice);
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', updatePrice);
+    });
+}
+
+function updatePrice() {
+    const start = new Date(startInput.value);
+    const end = new Date(endInput.value);
+
+    if (!startInput.value || !endInput.value || end <= start) {
+        document.getElementById('bookBtn').disabled = true;
+        document.getElementById('priceSummary').style.display = 'none';
+        return;
+    }
+
+    const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    const base = pricePerDay * days;
+    let total = base;
+
+    document.getElementById('daysCount').textContent = days;
+    document.getElementById('basePrice').textContent = base.toFixed(0) + '€';
+
+    const insurance = document.getElementById('optInsurance').checked;
+    const gps = document.getElementById('optGPS').checked;
+    const seat = document.getElementById('optChildSeat').checked;
+
+    const insuranceRow = document.getElementById('insuranceRow');
+    const gpsRow = document.getElementById('gpsRow');
+    const seatRow = document.getElementById('seatRow');
+
+    if (insurance) {
+        const p = 15 * days; total += p;
+        insuranceRow.style.display = 'flex';
+        document.getElementById('insurancePrice').textContent = p + '€';
+    } else insuranceRow.style.display = 'none';
+
+    if (gps) {
+        const p = 5 * days; total += p;
+        gpsRow.style.display = 'flex';
+        document.getElementById('gpsPrice').textContent = p + '€';
+    } else gpsRow.style.display = 'none';
+
+    if (seat) {
+        const p = 7 * days; total += p;
+        seatRow.style.display = 'flex';
+        document.getElementById('seatPrice').textContent = p + '€';
+    } else seatRow.style.display = 'none';
+
+    document.getElementById('totalPrice').textContent = total.toFixed(0) + '€';
+    document.getElementById('priceSummary').style.display = 'block';
+    document.getElementById('bookBtn').disabled = false;
+}
+</script>
+{% endblock %}

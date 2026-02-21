@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DriveX — Location de Voitures Premium{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --off-black: #111111;
+            --dark: #161616;
+            --card: #1c1c1c;
+            --border: #2a2a2a;
+            --border-light: #333333;
+            --text: #e8e8e8;
+            --text-muted: #888888;
+            --text-dim: #555555;
+            --accent: #e63946;
+            --accent-dark: #c1121f;
+            --accent-glow: rgba(230, 57, 70, 0.15);
+            --gold: #f4a261;
+            --green: #2a9d8f;
+            --white: #ffffff;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--black);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 0 2rem;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 10, 10, 0.98);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+        }
+
+        .nav-logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo span {
+            color: var(--accent);
+        }
+
+        .nav-logo .dot {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: inline-block;
+            margin-bottom: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0; right: 0;
+            height: 1px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--white);
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            transform: scaleX(1);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(230, 57, 70, 0.35);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-ghost:hover {
+            color: var(--white);
+            background: var(--card);
+        }
+
+        .btn-lg {
+            padding: 0.9rem 2.2rem;
+            font-size: 1rem;
+            border-radius: 14px;
+        }
+
+        /* ── CONTENT ── */
+        .page-wrapper {
+            padding-top: 72px;
+            min-height: 100vh;
+        }
+
+        /* ── MESSAGES ── */
+        .messages-container {
+            position: fixed;
+            top: 88px; right: 1.5rem;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 340px;
+        }
+
+        .message {
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius);
+            border-left: 3px solid;
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .message.success { background: rgba(42,157,143,0.15); border-color: var(--green); color: #6fcfc3; }
+        .message.error { background: rgba(230,57,70,0.15); border-color: var(--accent); color: #f07178; }
+        .message.info { background: rgba(244,162,97,0.1); border-color: var(--gold); color: var(--gold); }
+
+        .message-close {
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .message-close:hover { opacity: 1; }
+
+        /* ── FOOTER ── */
+        .footer {
+            background: var(--off-black);
+            border-top: 1px solid var(--border);
+            padding: 4rem 2rem 2rem;
+            margin-top: 6rem;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            margin-top: 1rem;
+            max-width: 300px;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .footer-social a {
+            width: 36px; height: 36px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-social a:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--white);
+        }
+
+        .footer-col h4 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+
+        .footer-col ul a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-col ul a:hover { color: var(--text); }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        /* ── UTILITIES ── */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .section { padding: 5rem 0; }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.85rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .tag-accent { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(230,57,70,0.2); }
+        .tag-green { background: rgba(42,157,143,0.12); color: var(--green); border: 1px solid rgba(42,157,143,0.2); }
+        .tag-gold { background: rgba(244,162,97,0.12); color: var(--gold); border: 1px solid rgba(244,162,97,0.2); }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.7rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-available { background: rgba(42,157,143,0.2); color: var(--green); }
+        .badge-booked { background: rgba(230,57,70,0.2); color: var(--accent); }
+
+        /* ── HAMBURGER ── */
+        .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 5px; }
+        .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: var(--transition); }
+
+        @media (max-width: 900px) {
+            .hamburger { display: flex; }
+            .nav-links {
+                display: none;
+                position: fixed;
+                top: 72px; left: 0; right: 0;
+                background: var(--off-black);
+                border-bottom: 1px solid var(--border);
+                padding: 1.5rem 2rem;
+                flex-direction: column;
+                gap: 0;
+            }
+            .nav-links.open { display: flex; }
+            .nav-links li { border-bottom: 1px solid var(--border); }
+            .nav-links a { display: block; padding: 0.9rem 0; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+        }
+
+        /* ── AVATAR ── */
+        .avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--white);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            min-width: 200px;
+            padding: 0.5rem;
+            display: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .dropdown:hover .dropdown-menu { display: block; }
+
+        .dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .dropdown-menu a:hover {
+            background: var(--dark);
+            color: var(--text);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 0.35rem 0;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+    <a href="{% url 'home' %}" class="nav-logo">
+        Drive<span>X</span><span class="dot"></span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+        <li><a href="{% url 'home' %}">Accueil</a></li>
+        <li><a href="{% url 'cars:list' %}">Nos Véhicules</a></li>
+        {% if user.is_authenticated %}
+        <li><a href="{% url 'bookings:list' %}">Mes Réservations</a></li>
+        {% endif %}
+    </ul>
+
+    <div class="nav-actions">
+        {% if user.is_authenticated %}
+        <div class="dropdown">
+            <a class="avatar" title="{{ user.username }}">
+                {{ user.username|first|upper }}
+            </a>
+            <div class="dropdown-menu">
+                <a href="{% url 'accounts:profile' %}"><i class="fas fa-user fa-fw"></i> Mon Profil</a>
+                <a href="{% url 'bookings:list' %}"><i class="fas fa-calendar fa-fw"></i> Réservations</a>
+                {% if user.is_staff %}
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'admin:index' %}"><i class="fas fa-cog fa-fw"></i> Administration</a>
+                {% endif %}
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'accounts:logout' %}" style="color: var(--accent)"><i class="fas fa-sign-out-alt fa-fw"></i> Déconnexion</a>
+            </div>
+        </div>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Connexion</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary">S'inscrire</a>
+        {% endif %}
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">
+        <span>{{ message }}</span>
+        <span class="message-close" onclick="this.parentElement.remove()">✕</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- CONTENT -->
+<div class="page-wrapper">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <a href="{% url 'home' %}" class="nav-logo" style="font-size:1.4rem">Drive<span>X</span></a>
+            <p>Location de véhicules premium en France. Des voitures d'exception pour chaque occasion, au meilleur rapport qualité-prix.</p>
+            <div class="footer-social">
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Navigation</h4>
+            <ul>
+                <li><a href="{% url 'home' %}">Accueil</a></li>
+                <li><a href="{% url 'cars:list' %}">Véhicules</a></li>
+                {% if user.is_authenticated %}<li><a href="{% url 'bookings:list' %}">Réservations</a></li>{% endif %}
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Services</h4>
+            <ul>
+                <li><a href="#">Location courte durée</a></li>
+                <li><a href="#">Location longue durée</a></li>
+                <li><a href="#">Transferts aéroport</a></li>
+                <li><a href="#">Véhicules premium</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Contact</h4>
+            <ul>
+                <li><a href="tel:+33123456789">+33 1 23 45 67 89</a></li>
+                <li><a href="mailto:contact@drivex.fr">contact@drivex.fr</a></li>
+                <li><a href="#">12 Rue de la Paix, Paris</a></li>
+                <li><a href="#">Lun–Sam : 8h–20h</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2024 DriveX. Tous droits réservés.</span>
+        <span>Fait avec ♥ en France</span>
+    </div>
+</footer>
+
+<script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+        document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Hamburger menu
+    function toggleMenu() {
+        document.getElementById('navLinks').classList.toggle('open');
+    }
+
+    // Auto-dismiss messages
+    setTimeout(() => {
+        document.querySelectorAll('.message').forEach(m => {
+            m.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            m.style.opacity = '0';
+            m.style.transform = 'translateX(30px)';
+            setTimeout(() => m.remove(), 400);
+        });
+    }, 5000);
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
